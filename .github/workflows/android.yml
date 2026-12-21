@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "SubwayFloatingMenu-Android14-source.zip"
+      - "**.zip"
       - ".github/workflows/android.yml"
 
 jobs:
@@ -35,8 +35,17 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extract project
-        run: unzip SubwayFloatingMenu-Android14-source.zip -d project
+      - name: Find and extract project
+        run: |
+          ZIP_FILE=$(find . -maxdepth 3 -type f -iname '*SubwayFloatingMenu*source*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: No se encontró el ZIP del proyecto."
+            find . -maxdepth 3 -type f
+            exit 1
+          fi
+          echo "Usando: $ZIP_FILE"
+          mkdir -p project
+          unzip "$ZIP_FILE" -d project
 
       - name: Configure Java and Kotlin targets
         run: |
